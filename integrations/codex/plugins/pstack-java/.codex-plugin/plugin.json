@@ -1,0 +1,16 @@
+{
+  "name": "pstack-java",
+  "version": "0.15.51-zh.1",
+  "description": "基于 Poteto 的 pstack，为 Java 项目提供设计、调试、验证和交付工作流。",
+  "author": {
+    "name": "agent-toolkit"
+  },
+  "repository": "https://github.com/fedtye/agent-toolkit",
+  "license": "MIT",
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "pstack 中文版（Java）",
+    "shortDescription": "基于 Poteto 的 pstack，为 Java 项目提供设计、调试、验证和交付工作流。",
+    "category": "Productivity"
+  }
+}

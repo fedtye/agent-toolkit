@@ -1,0 +1,15 @@
+{
+  "name": "agent-toolkit",
+  "metadata": {
+    "description": "个人开发工具库，提供中文 Java 开发与验证工作流。"
+  },
+  "plugins": [
+    {
+      "name": "pstack-java",
+      "source": "./plugins/pstack-java"
+    }
+  ],
+  "owner": {
+    "name": "agent-toolkit"
+  }
+}
