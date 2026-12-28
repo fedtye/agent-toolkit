@@ -13,6 +13,35 @@
 | integrations/opencode/ | OpenCode 专用配置 |
 | rules/、evals/ | 共用规则与评估用例 |
 
+## pstack Java 开发工作流
+
+| 阶段 | 对应 Skill | 主要职责 |
+| --- | --- | --- |
+| 需求理解 | `in-your-own-words`、`sharpen` | 理解需求、澄清目标 |
+| 架构设计 | `architect`、`arena` | 设计接口、比较技术方案 |
+| 任务拆解 | `figure-it-out`、`swarm` | 拆分任务、并行开发 |
+| 编码实现 | `java-best-practices` | Java 开发规范 |
+| 测试驱动 | `tdd` | 先验证失败，再修复 |
+| 代码审查 | `interrogate`、`no-comments` | 对抗式评审、代码质量检查 |
+| 性能优化 | `benchmark-checklist` | 性能分析与验证 |
+| 风险评估 | `blast-radius` | 评估改动影响范围 |
+| 交付上线 | `poteto-mode` 内置流程 | PR、CI、合并与交付 |
+| 持续改进 | `reflect`、`correct` | 复盘并沉淀经验 |
+
+### 核心入口
+
+**[`poteto-mode`](skills/poteto-mode/SKILL.md) 是整个工作流的总调度入口。** 它会根据任务类型选择相应的工作流程和工程原则。例如，你可以直接说：
+
+> 使用 poteto-mode，帮我实现一个支持高并发、幂等的订单创建接口。
+
+### 当前体系的组成
+
+- **60 个 Skill**，包含 24 条工程原则
+- **22 套工作流程**
+- **2 个 Agent 角色**
+- **3 套客户端插件适配**，覆盖 Codex、Claude Code 和 Cursor
+- **1 套统一安装和版本管理机制**
+
 ## 安装 pstack Java 中文版
 
 在仓库根目录运行。需要 Python 3.9 及以上和对应客户端的命令行工具。
