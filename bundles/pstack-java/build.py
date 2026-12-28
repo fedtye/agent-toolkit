@@ -3,6 +3,7 @@
 import json
 import re
 import shutil
+import sys
 import tempfile
 from pathlib import Path
 
@@ -68,25 +69,36 @@ def build(client, target):
 
 
 def main():
+    clients = ("codex", "claude", "cursor")
+    selected = sys.argv[1:]
+    if selected and (len(selected) != 1 or selected[0] not in clients):
+        raise SystemExit("用法：build.py [codex|claude|cursor]")
     output.parent.mkdir(exist_ok=True)
     with tempfile.TemporaryDirectory(dir=output.parent) as temp:
         staged = Path(temp) / bundle.name
-        for client in ("codex", "claude", "cursor"):
+        for client in selected or clients:
             build(client, staged / client)
         marker = ".agent-toolkit-build"
-        (staged / marker).touch()
+        if output.is_symlink() or (output.exists() and not (output / marker).is_file()):
+            raise FileExistsError(f"拒绝覆盖非构建目录 {output}")
+        target = output
+        if selected:
+            output.mkdir(exist_ok=True)
+            target = output / selected[0]
+            staged = staged / selected[0]
+            (output / marker).touch()
+        else:
+            (staged / marker).touch()
         old = Path(temp) / "previous"
-        if output.exists():
-            if output.is_symlink() or not (output / marker).is_file():
-                raise FileExistsError(f"拒绝覆盖非构建目录 {output}")
-            output.rename(old)
+        if target.exists():
+            target.rename(old)
         try:
-            staged.rename(output)
+            staged.rename(target)
         except OSError:
             if old.exists():
-                old.rename(output)
+                old.rename(target)
             raise
-    print(f"插件构建完成  {output}")
+    print(f"插件构建完成  {target}")
 
 
 if __name__ == "__main__":
