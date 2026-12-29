@@ -10,9 +10,8 @@ import subprocess
 import sys
 import time
 
-ROOT = Path(__file__).resolve().parents[1]
-BUNDLE = ROOT / "bundles/pstack-java"
-PLUGIN = "pstack-java@agent-toolkit"
+from catalog import DEFAULT, ROOT, catalog, market_name, skill_names
+
 HOME = Path.home()
 BASES = {
     "codex": Path(os.getenv("CODEX_HOME") or HOME / ".codex"),
@@ -31,7 +30,9 @@ def arguments():
         "update": "从当前工作树更新已安装的内容，不拉取远端代码。",
     }[action])
     modes = parser.add_mutually_exclusive_group()
-    modes.add_argument("--plugin", action="store_true", help="原生插件，仅 Codex、Claude Code")
+    modes.add_argument("--plugin", nargs="?", const=DEFAULT, metavar="插件名",
+                       help="仅操作指定原生插件，省略名称时选择 pstack-java")
+    modes.add_argument("--list-plugins", action="store_true", help="列出仓库中可选的插件")
     modes.add_argument("--pstack-java", action="store_true", help="仅 pstack 技能软链接")
     modes.add_argument("--links", action="store_true", help="仅全局规则和个人技能软链接")
     parser.add_argument("--dry-run", action="store_true", help="只预览，不执行变更")
@@ -40,7 +41,20 @@ def arguments():
     else:
         parser.set_defaults(backup=False)
     parser.add_argument("clients", nargs="*", metavar="客户端", help="codex、claude、opencode，可多选")
-    args = parser.parse_intermixed_args(sys.argv[2:])
+    argv = sys.argv[2:]
+    # 兼容原有的 --plugin codex 和 --plugin claude 写法。
+    if "--plugin" in argv:
+        idx = argv.index("--plugin")
+        if idx + 1 < len(argv) and argv[idx + 1] in BASES:
+            argv[idx] = f"--plugin={DEFAULT}"
+    args = parser.parse_intermixed_args(argv)
+    args.bundles = catalog()
+    if args.list_plugins:
+        for name, folder in args.bundles.items():
+            print(name, len(skill_names(folder)), "个 Skill")
+        parser.exit()
+    if args.plugin is not None and args.plugin not in args.bundles:
+        parser.error(f"未找到插件 {args.plugin!r}，可选插件有 {', '.join(args.bundles)}")
     args.action = action
     if args.backup and args.plugin:
         parser.error("--backup 仅用于安装软链接")
@@ -117,9 +131,9 @@ def create_link(base, dst, src, args):
 def links(client, args, pstack):
     base = BASES[client]
     skills = base / "skills"
-    bundle = set((BUNDLE / "skills.txt").read_text().splitlines())
-    if not bundle or any(not n or n.startswith(".") or Path(n).name != n for n in bundle):
-        raise ValueError("pstack 技能清单无效")
+    bundle = set(skill_names(args.bundles[DEFAULT])) if pstack else {
+        name for folder in args.bundles.values() for name in skill_names(folder)
+    }
     personal = {p.parent.name for p in (ROOT / "skills").glob("*/SKILL.md")} - bundle
     entries = {}
     if not pstack:
@@ -174,14 +188,14 @@ def query(client, *args):
     return json.loads(data)
 
 
-def installed(client):
+def installed(client, plugin_id, market_id):
     if client == "codex":
-        items = query(client, "list", "-m", "agent-toolkit")["installed"]
-        return next((x for x in items if x["pluginId"] == PLUGIN), None)
-    return next((x for x in query(client, "list") if x["id"] == PLUGIN and x["scope"] == "user"), None)
+        items = query(client, "list", "-m", market_id)["installed"]
+        return next((x for x in items if x["pluginId"] == plugin_id), None)
+    return next((x for x in query(client, "list") if x["id"] == plugin_id and x["scope"] == "user"), None)
 
 
-def native(client, args):
+def native(client, args, name):
     def run(*command):
         if args.dry_run:
             print(shlex.join(map(str, command)))
@@ -193,18 +207,20 @@ def native(client, args):
             print(client, "未找到命令，跳过原生插件")
             return
         raise ValueError(f"未找到命令 {client}")
-    market = ROOT / "dist/pstack-java" / client
-    current = installed(client)
+    market_id = market_name(name)
+    plugin_id = f"{name}@{market_id}"
+    market = ROOT / "dist" / name / client
+    current = installed(client, plugin_id, market_id)
     if current:
-        print(client, PLUGIN, current.get("version", ""), "已启用" if current["enabled"] else "已禁用")
+        print(client, plugin_id, current.get("version", ""), "已启用" if current["enabled"] else "已禁用")
     else:
-        print(client, PLUGIN, "未安装")
+        print(client, plugin_id, "未安装")
     if args.action == "status" or (not current and args.action != "install"):
         return
     sources = query(client, "marketplace", "list")
     if client == "codex":
         sources = sources["marketplaces"]
-    existing = next((x for x in sources if x["name"] == "agent-toolkit"), None)
+    existing = next((x for x in sources if x["name"] == market_id), None)
     if existing:
         path = existing.get("root" if client == "codex" else "path")
         if not path or Path(path).resolve() != market.resolve():
@@ -213,21 +229,21 @@ def native(client, args):
         raise ValueError("无法核对安装来源，保留原插件")
     if args.action == "uninstall":
         if client == "codex":
-            run(client, "plugin", "remove", PLUGIN)
+            run(client, "plugin", "remove", plugin_id)
         else:
-            run(client, "plugin", "uninstall", PLUGIN, "--scope", "user", "--keep-data")
+            run(client, "plugin", "uninstall", plugin_id, "--scope", "user", "--keep-data")
     else:
         if args.action == "update" and not current["enabled"]:
             print(client, "跳过已禁用插件")
             return
-        run(sys.executable, BUNDLE / "build.py", client)
+        run(sys.executable, ROOT / "scripts/build_plugin.py", name, client)
         if not existing:
             run(client, "plugin", "marketplace", "add", market)
         if client == "codex":
-            run(client, "plugin", "add", PLUGIN)
+            run(client, "plugin", "add", plugin_id)
         else:
-            run(client, "plugin", "update" if current else "install", PLUGIN, "--scope", "user")
-    if not args.dry_run and bool(installed(client)) != (args.action != "uninstall"):
+            run(client, "plugin", "update" if current else "install", plugin_id, "--scope", "user")
+    if not args.dry_run and bool(installed(client, plugin_id, market_id)) != (args.action != "uninstall"):
         raise ValueError(f"{client} 插件状态与预期不符")
 
 
@@ -238,15 +254,13 @@ def main():
     if args.dry_run:
         print("仅预览，不执行变更")
     for client in args.clients:
-        modes = ["plugin", "links", "pstack"] if args.all_modes else [
-            "plugin" if args.plugin else "pstack" if args.pstack_java else "links"]
-        for mode in modes:
+        plugins = list(args.bundles) if args.all_modes else [args.plugin] if args.plugin else []
+        tasks = [] if client == "opencode" else [(native, name) for name in plugins]
+        if args.all_modes or not args.plugin:
+            tasks.extend((links, mode) for mode in ([False, True] if args.all_modes else [args.pstack_java]))
+        for task, selection in tasks:
             try:
-                if mode == "plugin":
-                    if client != "opencode":
-                        native(client, args)
-                else:
-                    links(client, args, mode == "pstack")
+                task(client, args, selection)
             except (ValueError, OSError, subprocess.CalledProcessError, KeyError) as exc:
                 print(f"{client}  {exc}", file=sys.stderr)
                 failed = True

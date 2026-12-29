@@ -6,7 +6,7 @@
 | --- | --- |
 | skills/ | 公共 Skill，每个 Skill 独立一个目录 |
 | agents/ | 公共角色指令 |
-| [bundles/pstack-java/](bundles/pstack-java/README.md) | pstack 的技能清单、构建脚本、许可和检查 |
+| [bundles/](bundles/) | 每套插件独立一个目录，包含技能清单和元数据，见 [pstack-java](bundles/pstack-java/README.md) |
 | [integrations/codex/](integrations/codex/) | Codex 市场和插件清单 |
 | [integrations/claude/](integrations/claude/) | Claude Code 市场和插件清单 |
 | [integrations/cursor/](integrations/cursor/) | Cursor 插件清单 |
@@ -53,15 +53,38 @@
 | `./update.sh` | 从当前工作树更新已启用的原生插件，补齐已有软链接组，清理已删除的个人技能链接 |
 | `./uninstall.sh` | 移除本仓库的全局规则与个人技能链接，恢复对应备份 |
 
-用 `--plugin` 选择原生插件，`--pstack-java` 选择 pstack 软链接，`--links` 选择规则和个人技能。卸载时使用与安装相同的选项。例如，管理 Codex 中的原生插件可以分别执行以下命令。
+### 按名称选择插件
+
+用 `--plugin 插件名` 只操作指定的整套插件。插件名和客户端分别指定，省略客户端时会同时处理 Codex 和 Claude Code。用 `--list-plugins` 查看仓库提供的插件，用 `./status.sh` 查看安装情况。
 
 ```sh
-./status.sh --plugin codex
-./update.sh --plugin codex
-./uninstall.sh --plugin codex --dry-run
+./status.sh --list-plugins
+./install.sh --plugin pstack-java codex
+./status.sh --plugin pstack-java codex
+./update.sh --plugin pstack-java codex
+./uninstall.sh --plugin pstack-java codex --dry-run
 ```
 
 确定要卸载时去掉 `--dry-run`。卸载原生插件保留本地市场、构建目录和全局规则。若全局规则中写有默认使用 poteto-mode 的要求，卸载后需按实际需求调整。更新使用本地文件，不执行 Git 拉取。插件更新后请开启新会话。
+
+旧命令 `./install.sh --plugin codex` 仍只选择 `pstack-java`。如果需要切换到另一套，先安装并验证新插件，再按名称卸载旧插件。安装新插件会保留已安装的其他插件。
+
+### 添加另一套插件
+
+以假设的 `potato-2` 为例，创建 `bundles/potato-2/`，放入以下两个文件即可使用共享构建脚本。插件名使用小写英文、数字和连字符，避开客户端名称。
+
+- `skills.txt` 每行一个 `skills/` 下的目录名，列出所需技能及其依赖。不同插件可引用同一份技能源码。
+- `plugin.json` 中的名称须与目录名一致。下面是最小示例。
+
+```json
+{
+  "name": "potato-2",
+  "version": "1.0.0",
+  "description": "第二套开发工作流。"
+}
+```
+
+登记后执行 `./install.sh --plugin potato-2 codex` 即可只安装第二套。各套插件分别使用独立的本地市场和 `dist/<插件名>/<客户端>/` 构建目录。需要客户端专属配置时，在 `integrations/<客户端>/plugins/<插件名>/.<客户端>-plugin/plugin.json` 提供完整清单，构建时优先使用它。
 
 软链接卸载仅处理直接指向本仓库对应路径的链接。有唯一匹配备份时自动恢复。如果目标已被替换或存在多份备份，脚本保留现场并报告路径。遇到冲突或执行失败会返回非零退出码。
 
@@ -86,7 +109,7 @@
 ./install.sh --pstack-java opencode
 ```
 
-默认模式链接全局 AGENTS.md 与未列入 pstack 清单的个人技能。`--pstack-java` 只链接清单里的技能，不注册插件或修改全局规则。两种软链接模式都支持选择客户端，省略时选择全部三端。同一客户端建议只选一种 pstack 安装方式，避免重复加载。
+默认安装模式和 `--links` 链接全局 AGENTS.md 与未列入任何插件清单的个人技能。`--pstack-java` 只链接 pstack 清单里的技能，不注册插件或修改全局规则。两种软链接模式都支持选择客户端，省略时选择全部三端。同一客户端建议只选一种 pstack 安装方式，避免重复加载。
 
 软链接直接读取公共源码，不包含构建时生成的客户端配置。需要 pstack 的显式调用策略时使用原生插件。Codex 构建从各技能的一级标题提取显示名称，按[配置模板](integrations/codex/plugins/pstack-java/openai.yaml.template)生成 `agents/openai.yaml`。Claude Code 和 Cursor 构建将调用策略写入各自的技能文件头。三端均保留 `setup-pstack` 的默认调用方式。
 
