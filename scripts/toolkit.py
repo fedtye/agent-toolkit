@@ -31,9 +31,9 @@ def arguments():
     }[action])
     modes = parser.add_mutually_exclusive_group()
     modes.add_argument("--plugin", nargs="?", const=DEFAULT, metavar="插件名",
-                       help="仅操作指定原生插件，省略名称时选择 pstack-java")
+                       help="仅操作指定原生插件，省略名称时选择 java-dev-flow")
     modes.add_argument("--list-plugins", action="store_true", help="列出仓库中可选的插件")
-    modes.add_argument("--pstack-java", action="store_true", help="仅 pstack 技能软链接")
+    modes.add_argument("--java-dev-flow", "--pstack-java", action="store_true", help="仅 Java Dev Flow 技能软链接")
     modes.add_argument("--links", action="store_true", help="仅全局规则和个人技能软链接")
     parser.add_argument("--dry-run", action="store_true", help="只预览，不执行变更")
     if action == "install":
@@ -61,7 +61,7 @@ def arguments():
     if set(args.clients) - BASES.keys() or (args.plugin and "opencode" in args.clients):
         parser.error("请检查客户端名称，OpenCode 仅支持软链接")
     args.clients = list(dict.fromkeys(args.clients or (["codex", "claude"] if args.plugin else BASES)))
-    args.all_modes = action in ("status", "update") and not (args.plugin or args.pstack_java or args.links)
+    args.all_modes = action in ("status", "update") and not (args.plugin or args.java_dev_flow or args.links)
     return args
 
 
@@ -147,7 +147,7 @@ def links(client, args, pstack):
             src = ROOT / "skills" / dst.name
             if dst.name not in bundle and owned(dst, src):
                 entries[dst] = src
-    label = "pstack 技能" if pstack else "规则和个人技能"
+    label = "Java Dev Flow 技能" if pstack else "规则和个人技能"
     managed = {dst for dst, src in entries.items() if owned(dst, src)}
     if args.action == "update" and not managed:
         print(client, label, "未链接，跳过")
@@ -257,7 +257,7 @@ def main():
         plugins = list(args.bundles) if args.all_modes else [args.plugin] if args.plugin else []
         tasks = [] if client == "opencode" else [(native, name) for name in plugins]
         if args.all_modes or not args.plugin:
-            tasks.extend((links, mode) for mode in ([False, True] if args.all_modes else [args.pstack_java]))
+            tasks.extend((links, mode) for mode in ([False, True] if args.all_modes else [args.java_dev_flow]))
         for task, selection in tasks:
             try:
                 task(client, args, selection)

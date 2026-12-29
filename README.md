@@ -6,14 +6,14 @@
 | --- | --- |
 | skills/ | 公共 Skill，每个 Skill 独立一个目录 |
 | agents/ | 公共角色指令 |
-| [bundles/](bundles/) | 每套插件独立一个目录，包含技能清单和元数据，见 [pstack-java](bundles/pstack-java/README.md) |
+| [bundles/](bundles/) | 每套插件独立一个目录，包含技能清单和元数据，见 [java-dev-flow](bundles/java-dev-flow/README.md) |
 | [integrations/codex/](integrations/codex/) | Codex 市场和插件清单 |
 | [integrations/claude/](integrations/claude/) | Claude Code 市场和插件清单 |
 | [integrations/cursor/](integrations/cursor/) | Cursor 插件清单 |
 | integrations/opencode/ | OpenCode 专用配置 |
 | rules/、evals/ | 共用规则与评估用例 |
 
-## pstack Java 开发工作流
+## Java Dev Flow 开发工作流
 
 | 阶段 | 对应 Skill | 主要职责 |
 | --- | --- | --- |
@@ -59,15 +59,15 @@
 
 ```sh
 ./status.sh --list-plugins
-./install.sh --plugin pstack-java codex
-./status.sh --plugin pstack-java codex
-./update.sh --plugin pstack-java codex
-./uninstall.sh --plugin pstack-java codex --dry-run
+./install.sh --plugin java-dev-flow codex
+./status.sh --plugin java-dev-flow codex
+./update.sh --plugin java-dev-flow codex
+./uninstall.sh --plugin java-dev-flow codex --dry-run
 ```
 
 确定要卸载时去掉 `--dry-run`。卸载原生插件保留本地市场、构建目录和全局规则。若全局规则中写有默认使用 poteto-mode 的要求，卸载后需按实际需求调整。更新使用本地文件，不执行 Git 拉取。插件更新后请开启新会话。
 
-旧命令 `./install.sh --plugin codex` 仍只选择 `pstack-java`。如果需要切换到另一套，先安装并验证新插件，再按名称卸载旧插件。安装新插件会保留已安装的其他插件。
+旧命令 `./install.sh --plugin codex` 仍只选择 `java-dev-flow`。如果需要切换到另一套，先安装并验证新插件，再按名称卸载旧插件。安装新插件会保留已安装的其他插件。
 
 ### 添加另一套插件
 
@@ -88,7 +88,23 @@
 
 软链接卸载仅处理直接指向本仓库对应路径的链接。有唯一匹配备份时自动恢复。如果目标已被替换或存在多份备份，脚本保留现场并报告路径。遇到冲突或执行失败会返回非零退出码。
 
-## 安装 pstack Java 中文版
+## 安装 Java Dev Flow
+
+原插件 `pstack-java` 已更名为 `java-dev-flow`，技能名（包括 `poteto-mode`）不变。若已有旧版，先确认 `agent-toolkit` 仅指向本仓库旧版的本地市场，再在对应客户端执行一次迁移。全局规则若引用旧插件名，也请同步替换。
+
+```sh
+# Codex
+codex plugin remove pstack-java@agent-toolkit
+codex plugin marketplace remove agent-toolkit
+./install.sh --plugin java-dev-flow codex
+
+# Claude Code
+claude plugin uninstall pstack-java@agent-toolkit --scope user --keep-data
+claude plugin marketplace remove agent-toolkit
+./install.sh --plugin java-dev-flow claude
+```
+
+### 首次安装
 
 在仓库根目录运行。需要 Python 3.9 及以上和对应客户端的命令行工具。
 
@@ -97,21 +113,21 @@
 ./install.sh --plugin
 ```
 
-默认给 Codex 和 Claude Code 注册本地市场 agent-toolkit 并安装 pstack-java。单独安装可用 `./install.sh --plugin codex` 或 `./install.sh --plugin claude`。这一路径不修改全局规则。保留本地市场目录，供客户端后续访问。
+默认给 Codex 和 Claude Code 注册本地市场 agent-toolkit 并安装 java-dev-flow。单独安装可用 `./install.sh --plugin codex` 或 `./install.sh --plugin claude`。这一路径不修改全局规则。保留本地市场目录，供客户端后续访问。
 
-只构建三端插件可运行 `python3 bundles/pstack-java/build.py`。产物在 `dist/pstack-java/<客户端>/plugins/pstack-java/`，重新构建会替换上次生成的内容。Cursor 使用其中的 cursor 目录下的插件包。
+只构建三端插件可运行 `python3 bundles/java-dev-flow/build.py`。产物在 `dist/java-dev-flow/<客户端>/plugins/java-dev-flow/`，重新构建会替换上次生成的内容。Cursor 使用其中的 cursor 目录下的插件包。
 
 ## 用软链接维护源码
 
 ```sh
 ./install.sh --dry-run
 ./install.sh codex claude opencode
-./install.sh --pstack-java opencode
+./install.sh --java-dev-flow opencode
 ```
 
-默认安装模式和 `--links` 链接全局 AGENTS.md 与未列入任何插件清单的个人技能。`--pstack-java` 只链接 pstack 清单里的技能，不注册插件或修改全局规则。两种软链接模式都支持选择客户端，省略时选择全部三端。同一客户端建议只选一种 pstack 安装方式，避免重复加载。
+默认安装模式和 `--links` 链接全局 AGENTS.md 与未列入任何插件清单的个人技能。`--java-dev-flow` 只链接 Java Dev Flow 清单里的技能，不注册插件或修改全局规则。两种软链接模式都支持选择客户端，省略时选择全部三端。同一客户端建议只选一种 Java Dev Flow 安装方式，避免重复加载。
 
-软链接直接读取公共源码，不包含构建时生成的客户端配置。需要 pstack 的显式调用策略时使用原生插件。Codex 构建从各技能的一级标题提取显示名称，按[配置模板](integrations/codex/plugins/pstack-java/openai.yaml.template)生成 `agents/openai.yaml`。Claude Code 和 Cursor 构建将调用策略写入各自的技能文件头。三端均保留 `setup-pstack` 的默认调用方式。
+软链接直接读取公共源码，不包含构建时生成的客户端配置。需要 Java Dev Flow 的显式调用策略时使用原生插件。Codex 构建从各技能的一级标题提取显示名称，按[配置模板](integrations/codex/plugins/java-dev-flow/openai.yaml.template)生成 `agents/openai.yaml`。Claude Code 和 Cursor 构建将调用策略写入各自的技能文件头。三端均保留 `setup-pstack` 的默认调用方式。
 
 软链接遇到同名项默认跳过并报告冲突。显式指定 `--backup` 会先把冲突项移到客户端目录里的 agent-toolkit-backups/。凭据通过客户端或环境变量提供。
 

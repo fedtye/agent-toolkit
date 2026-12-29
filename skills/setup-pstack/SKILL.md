@@ -1,6 +1,6 @@
 ---
 name: setup-pstack
-description: 设置 pstack 各角色使用的模型和推理预算时使用。
+description: 设置 Java Dev Flow 各角色使用的模型和推理预算时使用。
 ---
 
 # 配置角色模型

@@ -51,12 +51,12 @@ echo 后来修改 > "$CLAUDE_CONFIG_DIR/CLAUDE.md"
 if ./uninstall.sh claude 2>/dev/null; then exit 1; fi
 grep 后来修改 "$CLAUDE_CONFIG_DIR/CLAUDE.md"
 grep 原始规则 "$CLAUDE_CONFIG_DIR"/agent-toolkit-backups/*/CLAUDE.md
-./install.sh --pstack-java opencode > "$sandbox/log"
+./install.sh --java-dev-flow opencode > "$sandbox/log"
 links="$XDG_CONFIG_HOME/opencode/skills"
 test "$(find "$links" -type l | wc -l)" -eq 60
 unlink "$links/arena"
 ln -s "$sandbox" "$links/arena"
-./uninstall.sh --pstack-java opencode > "$sandbox/log"
+./uninstall.sh --java-dev-flow opencode > "$sandbox/log"
 test "$(readlink "$links/arena")" = "$sandbox"
 test "$(find "$links" -type l | wc -l)" -eq 1
 echo 软链接测试通过
@@ -64,9 +64,9 @@ if [[ "${1:-}" != --native ]]; then exit 0; fi
 ./install.sh --plugin --dry-run
 test ! -d dist
 ./install.sh --plugin potato-2
-test ! -d dist/pstack-java
+test ! -d dist/java-dev-flow
 test "$(./status.sh --plugin potato-2 | grep -c 已启用)" -eq 2
-test "$(./status.sh --plugin pstack-java | grep -c 未安装)" -eq 2
+test "$(./status.sh --plugin java-dev-flow | grep -c 未安装)" -eq 2
 ./install.sh --plugin
 ./status.sh --plugin
 for base in "$CODEX_HOME" "$CLAUDE_CONFIG_DIR"; do
@@ -78,13 +78,13 @@ grep 独立更新 "$CODEX_HOME"/plugins/cache/agent-toolkit-potato-2/potato-2/*/
 if grep 独立更新 dist/potato-2/claude/plugins/potato-2/skills/example-two/SKILL.md; then exit 1; fi
 ./uninstall.sh --plugin potato-2 codex
 ./status.sh --plugin potato-2 codex | grep 未安装
-./status.sh --plugin pstack-java codex | grep 已启用
+./status.sh --plugin java-dev-flow codex | grep 已启用
 echo 本地变更 >> skills/tdd/SKILL.md
 ./update.sh --plugin codex
-grep 本地变更 "$CODEX_HOME"/plugins/cache/agent-toolkit/pstack-java/*/skills/tdd/SKILL.md
-if grep 本地变更 dist/pstack-java/claude/plugins/pstack-java/skills/tdd/SKILL.md; then exit 1; fi
+grep 本地变更 "$CODEX_HOME"/plugins/cache/agent-toolkit/java-dev-flow/*/skills/tdd/SKILL.md
+if grep 本地变更 dist/java-dev-flow/claude/plugins/java-dev-flow/skills/tdd/SKILL.md; then exit 1; fi
 ./update.sh --plugin claude
-grep 本地变更 dist/pstack-java/claude/plugins/pstack-java/skills/tdd/SKILL.md
+grep 本地变更 dist/java-dev-flow/claude/plugins/java-dev-flow/skills/tdd/SKILL.md
 ./uninstall.sh --plugin codex --dry-run
 ./status.sh --plugin codex | grep 已启用
 ./uninstall.sh --plugin codex

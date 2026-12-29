@@ -1,6 +1,6 @@
 {
-  "name": "pstack-java",
-  "displayName": "pstack 中文版（Java）",
+  "name": "java-dev-flow",
+  "displayName": "Java Dev Flow",
   "version": "0.15.51-zh.1",
   "description": "基于 Poteto 的 pstack，为 Java 项目提供设计、调试、验证和交付工作流。",
   "author": {"name": "agent-toolkit"},

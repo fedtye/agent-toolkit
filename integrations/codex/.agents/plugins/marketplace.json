@@ -2,10 +2,10 @@
   "name": "agent-toolkit",
   "plugins": [
     {
-      "name": "pstack-java",
+      "name": "java-dev-flow",
       "source": {
         "source": "local",
-        "path": "./plugins/pstack-java"
+        "path": "./plugins/java-dev-flow"
       },
       "policy": {
         "installation": "AVAILABLE",

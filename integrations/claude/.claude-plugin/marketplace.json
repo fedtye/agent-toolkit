@@ -5,8 +5,8 @@
   },
   "plugins": [
     {
-      "name": "pstack-java",
-      "source": "./plugins/pstack-java"
+      "name": "java-dev-flow",
+      "source": "./plugins/java-dev-flow"
     }
   ],
   "owner": {

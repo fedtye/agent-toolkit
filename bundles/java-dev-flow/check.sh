@@ -1,13 +1,13 @@
 #!/usr/bin/env bash
 set -euo pipefail
 cd "$(dirname "$0")/../.."
-python3 bundles/pstack-java/build.py
+python3 bundles/java-dev-flow/build.py
 python3 - <<'PY'
 import json
 import re
 from pathlib import Path
 
-bundle = Path("bundles/pstack-java")
+bundle = Path("bundles/java-dev-flow")
 expected = set((bundle / "skills.txt").read_text().splitlines())
 assert len(expected) == 60
 for name in expected:
@@ -15,8 +15,8 @@ for name in expected:
     assert not (src / "agents/openai.yaml").exists(), src
     assert "disable-model-invocation:" not in (src / "SKILL.md").read_text().split("---", 2)[1], src
 for client in ("codex", "claude", "cursor"):
-    base = Path("dist/pstack-java") / client
-    root = (base / "plugins/pstack-java").resolve()
+    base = Path("dist/java-dev-flow") / client
+    root = (base / "plugins/java-dev-flow").resolve()
     manifest = json.loads((root / f".{client}-plugin/plugin.json").read_text())
     assert manifest["name"] == root.name
     if client != "cursor":

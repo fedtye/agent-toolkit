@@ -1,6 +1,6 @@
 ---
 name: poteto-help
-description: 查询 pstack 中文版命令、选择工作流程或了解各技能差异时使用。
+description: 查询 Java Dev Flow 的命令、选择工作流程或了解各技能差异时使用。
 ---
 
 # 选择合适的技能
@@ -30,7 +30,7 @@ description: 查询 pstack 中文版命令、选择工作流程或了解各技�
 - [恢复近期上下文](../recall/SKILL.md) · `recall` 跨会话找回最近工作、未完成事项和当前分支状态时使用。
 - [复盘会话并更新经验](../reflect/SKILL.md) · `reflect` 从当前对话提炼长期有效的经验，定位应该修改的现有 Skill。
 - [用专业术语重述问题](../reframe/SKILL.md) · `reframe` 帮助用户掌握领域术语、查找相邻领域方法并改写技术描述。
-- [配置角色模型](../setup-pstack/SKILL.md) · `setup-pstack` 设置 pstack 各角色使用的模型和推理预算时使用。
+- [配置角色模型](../setup-pstack/SKILL.md) · `setup-pstack` 设置 Java Dev Flow 各角色使用的模型和推理预算时使用。
 - [深化任务要求](../sharpen/SKILL.md) · `sharpen` 用户希望改进提示词的专业深度，同时保持原任务范围时使用。
 - [记录关键决策](../show-me-your-work/SKILL.md) · `show-me-your-work` 长任务或无人值守工作需要可审阅的决策记录时使用。
 - [验证状态机与证明](../statechart/SKILL.md) · `statechart` 运行 TLC 检查 TLA+ 模型或分析 Lean 4 证明，生成 Mermaid 图和中文结论。
