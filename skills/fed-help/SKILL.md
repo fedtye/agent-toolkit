@@ -1,11 +1,11 @@
 ---
-name: poteto-help
-description: 查询 Java Dev Flow 的命令、选择工作流程或了解各技能差异时使用。
+name: fed-help
+description: 查询 FedFlow 的命令、选择工作流程或了解各技能差异时使用。
 ---
 
 # 选择合适的技能
 
-按用户目标定位下列条目，读完对应文件再推荐一个入口，附一个能直接使用的中文请求。用户仅咨询用法时不执行任务。工程原则与具体流程见 [主入口](../poteto-mode/SKILL.md)。另见 [组合示例](references/recipes.md) 和 [提问方法](references/prompting.md)。
+按用户目标定位下列条目，读完对应文件再推荐一个入口，附一个能直接使用的中文请求。用户仅咨询用法时不执行任务。工程原则与具体流程见 [主入口](../fed-mode/SKILL.md)。另见 [组合示例](references/recipes.md) 和 [提问方法](references/prompting.md)。
 
 - [先设计接口](../architect/SKILL.md) · `architect` 设计跨方法或模块的 Java 变更，先确定数据类型、签名和状态归属。
 - [比较候选实现](../arena/SKILL.md) · `arena` 同一目标有多种实现路径，需要独立试做和交叉评审时使用。
@@ -30,7 +30,7 @@ description: 查询 Java Dev Flow 的命令、选择工作流程或了解各技�
 - [恢复近期上下文](../recall/SKILL.md) · `recall` 跨会话找回最近工作、未完成事项和当前分支状态时使用。
 - [复盘会话并更新经验](../reflect/SKILL.md) · `reflect` 从当前对话提炼长期有效的经验，定位应该修改的现有 Skill。
 - [用专业术语重述问题](../reframe/SKILL.md) · `reframe` 帮助用户掌握领域术语、查找相邻领域方法并改写技术描述。
-- [配置角色模型](../setup-pstack/SKILL.md) · `setup-pstack` 设置 Java Dev Flow 各角色使用的模型和推理预算时使用。
+- [配置角色模型](../setup-fedflow/SKILL.md) · `setup-fedflow` 设置 FedFlow 各角色使用的模型和推理预算时使用。
 - [深化任务要求](../sharpen/SKILL.md) · `sharpen` 用户希望改进提示词的专业深度，同时保持原任务范围时使用。
 - [记录关键决策](../show-me-your-work/SKILL.md) · `show-me-your-work` 长任务或无人值守工作需要可审阅的决策记录时使用。
 - [验证状态机与证明](../statechart/SKILL.md) · `statechart` 运行 TLC 检查 TLA+ 模型或分析 Lean 4 证明，生成 Mermaid 图和中文结论。
@@ -41,4 +41,4 @@ description: 查询 Java Dev Flow 的命令、选择工作流程或了解各技�
 - [精简文字](../unslop/SKILL.md) · `unslop` 润色回复、技术说明或审查意见，去掉空泛和机械化表达。
 - [追溯设计缘由](../why/SKILL.md) · `why` 解释设计动机、历史取舍、阈值来源或回归原因时使用。
 - [Java 开发规范](../java-best-practices/SKILL.md) · `java-best-practices` 阅读、设计、编写或审查 Java 代码时使用，涵盖类型建模、事务、并发和测试。
-- [Poteto 工作模式](../poteto-mode/SKILL.md) · `poteto-mode` 用户指定 poteto-mode 或要求用 Poteto 的方式处理 Java 开发、调查、验证和交付任务时使用。
+- [Fed 工作模式](../fed-mode/SKILL.md) · `fed-mode` 用户指定 fed-mode 或要求用 Fed 模式处理 Java 开发、调查、验证和交付任务时使用。

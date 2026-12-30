@@ -31,9 +31,9 @@ def arguments():
     }[action])
     modes = parser.add_mutually_exclusive_group()
     modes.add_argument("--plugin", nargs="?", const=DEFAULT, metavar="插件名",
-                       help="仅操作指定原生插件，省略名称时选择 java-dev-flow")
+                       help="仅操作指定原生插件，省略名称时选择 fedflow")
     modes.add_argument("--list-plugins", action="store_true", help="列出仓库中可选的插件")
-    modes.add_argument("--java-dev-flow", "--pstack-java", action="store_true", help="仅 Java Dev Flow 技能软链接")
+    modes.add_argument("--fedflow", "--java-dev-flow", "--pstack-java", action="store_true", help="仅 FedFlow 技能软链接")
     modes.add_argument("--links", action="store_true", help="仅全局规则和个人技能软链接")
     parser.add_argument("--dry-run", action="store_true", help="只预览，不执行变更")
     if action == "install":
@@ -61,7 +61,7 @@ def arguments():
     if set(args.clients) - BASES.keys() or (args.plugin and "opencode" in args.clients):
         parser.error("请检查客户端名称，OpenCode 仅支持软链接")
     args.clients = list(dict.fromkeys(args.clients or (["codex", "claude"] if args.plugin else BASES)))
-    args.all_modes = action in ("status", "update") and not (args.plugin or args.java_dev_flow or args.links)
+    args.all_modes = action in ("status", "update") and not (args.plugin or args.fedflow or args.links)
     return args
 
 
@@ -128,26 +128,26 @@ def create_link(base, dst, src, args):
         raise
 
 
-def links(client, args, pstack):
+def links(client, args, bundle_links):
     base = BASES[client]
     skills = base / "skills"
-    bundle = set(skill_names(args.bundles[DEFAULT])) if pstack else {
+    bundle = set(skill_names(args.bundles[DEFAULT])) if bundle_links else {
         name for folder in args.bundles.values() for name in skill_names(folder)
     }
     personal = {p.parent.name for p in (ROOT / "skills").glob("*/SKILL.md")} - bundle
     entries = {}
-    if not pstack:
+    if not bundle_links:
         entries[base / ("CLAUDE.md" if client == "claude" else "AGENTS.md")] = ROOT / "AGENTS.md"
-    for name in sorted(bundle if pstack else personal):
+    for name in sorted(bundle if bundle_links else personal):
         entries[skills / name] = ROOT / "skills" / name
-    if not pstack and skills.is_dir():
+    if not bundle_links and skills.is_dir():
         for dst in skills.iterdir():
             if dst.name.startswith("."):
                 continue
             src = ROOT / "skills" / dst.name
             if dst.name not in bundle and owned(dst, src):
                 entries[dst] = src
-    label = "Java Dev Flow 技能" if pstack else "规则和个人技能"
+    label = "FedFlow 技能" if bundle_links else "规则和个人技能"
     managed = {dst for dst, src in entries.items() if owned(dst, src)}
     if args.action == "update" and not managed:
         print(client, label, "未链接，跳过")
@@ -157,7 +157,7 @@ def links(client, args, pstack):
     for dst, src in entries.items():
         valid = (src / "SKILL.md").is_file() if dst.parent == skills else src.is_file()
         try:
-            stale = dst.parent == skills and not src.exists() and not pstack
+            stale = dst.parent == skills and not src.exists() and not bundle_links
             if args.action == "update" and stale and dst in managed:
                 remove_link(base, dst, src, args.dry_run)
             elif args.action == "uninstall":
@@ -257,7 +257,7 @@ def main():
         plugins = list(args.bundles) if args.all_modes else [args.plugin] if args.plugin else []
         tasks = [] if client == "opencode" else [(native, name) for name in plugins]
         if args.all_modes or not args.plugin:
-            tasks.extend((links, mode) for mode in ([False, True] if args.all_modes else [args.java_dev_flow]))
+            tasks.extend((links, mode) for mode in ([False, True] if args.all_modes else [args.fedflow]))
         for task, selection in tasks:
             try:
                 task(client, args, selection)

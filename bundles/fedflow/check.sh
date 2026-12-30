@@ -1,13 +1,13 @@
 #!/usr/bin/env bash
 set -euo pipefail
 cd "$(dirname "$0")/../.."
-python3 bundles/java-dev-flow/build.py
+python3 bundles/fedflow/build.py
 python3 - <<'PY'
 import json
 import re
 from pathlib import Path
 
-bundle = Path("bundles/java-dev-flow")
+bundle = Path("bundles/fedflow")
 expected = set((bundle / "skills.txt").read_text().splitlines())
 assert len(expected) == 60
 for name in expected:
@@ -15,8 +15,8 @@ for name in expected:
     assert not (src / "agents/openai.yaml").exists(), src
     assert "disable-model-invocation:" not in (src / "SKILL.md").read_text().split("---", 2)[1], src
 for client in ("codex", "claude", "cursor"):
-    base = Path("dist/java-dev-flow") / client
-    root = (base / "plugins/java-dev-flow").resolve()
+    base = Path("dist/fedflow") / client
+    root = (base / "plugins/fedflow").resolve()
     manifest = json.loads((root / f".{client}-plugin/plugin.json").read_text())
     assert manifest["name"] == root.name
     if client != "cursor":
@@ -27,15 +27,15 @@ for client in ("codex", "claude", "cursor"):
         assert (base / (source if client == "claude" else source["path"])).resolve() == root
     skills = root / "skills"
     assert {p.parent.name for p in skills.glob("*/SKILL.md")} == expected
-    assert len(list((skills / "poteto-mode/playbooks").glob("*.md"))) == 22
+    assert len(list((skills / "fed-mode/playbooks").glob("*.md"))) == 22
     if client != "codex":
-        assert {p.stem for p in (root / "agents").glob("*.md")} == {"poteto-agent", "comment-sicko"}
+        assert {p.stem for p in (root / "agents").glob("*.md")} == {"fed-agent", "comment-sicko"}
     else:
-        assert (skills / "poteto-mode/poteto-agent.md").is_file()
+        assert (skills / "fed-mode/fed-agent.md").is_file()
         assert (skills / "no-comments/comment-sicko.md").is_file()
     for f in skills.glob("*/SKILL.md"):
         header = f.read_text().split("---", 2)[1]
-        explicit = f.parent.name != "setup-pstack"
+        explicit = f.parent.name != "setup-fedflow"
         policy = f.parent / "agents/openai.yaml"
         assert policy.exists() == (client == "codex" and explicit), f
         if policy.exists():

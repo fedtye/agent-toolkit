@@ -1,9 +1,9 @@
 ---
-name: poteto-mode
-description: 用户指定 poteto-mode 或要求用 Poteto 的方式处理 Java 开发、调查、验证和交付任务时使用。
+name: fed-mode
+description: 用户指定 fed-mode 或要求用 Fed 模式处理 Java 开发、调查、验证和交付任务时使用。
 ---
 
-# Poteto 工作模式
+# Fed 工作模式
 
 先用一句话明确目标与可观察的完成条件，核对用户限制、工作树和构建版本。从下面选最贴切的流程，打开对应文件并逐项执行。跨多个阶段时先做计划。没有合适流程时使用 [专项流程](../figure-it-out/SKILL.md)。
 

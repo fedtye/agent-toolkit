@@ -2,10 +2,10 @@
   "name": "agent-toolkit",
   "plugins": [
     {
-      "name": "java-dev-flow",
+      "name": "fedflow",
       "source": {
         "source": "local",
-        "path": "./plugins/java-dev-flow"
+        "path": "./plugins/fedflow"
       },
       "policy": {
         "installation": "AVAILABLE",

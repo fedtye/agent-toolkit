@@ -19,8 +19,8 @@ maintain-verification-skill
 make-bot-ui
 no-comments
 no-prose
-poteto-help
-poteto-mode
+fed-help
+fed-mode
 principle-attack-the-premise
 principle-boundary-discipline
 principle-build-the-lever
@@ -48,7 +48,7 @@ principle-type-system-discipline
 recall
 reflect
 reframe
-setup-pstack
+setup-fedflow
 sharpen
 show-me-your-work
 statechart

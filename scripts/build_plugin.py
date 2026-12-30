@@ -51,7 +51,7 @@ def build(bundle, client, target):
             raise ValueError(f"无效的技能目录 {name!r}")
         dest = plugin / "skills" / name
         shutil.copytree(src, dest, ignore=ignore)
-        if bundle.name != DEFAULT or name == "setup-pstack":
+        if bundle.name != DEFAULT or name == "setup-fedflow":
             continue
         path = dest / "SKILL.md"
         text = path.read_text()
@@ -75,13 +75,13 @@ def build(bundle, client, target):
 
 
 def add_roles(client, plugin):
-    for role in ("comment-sicko", "poteto-agent"):
+    for role in ("comment-sicko", "fed-agent"):
         body = (root / "agents" / f"{role}.md").read_text()
-        if client == "cursor" and role == "poteto-agent":
+        if client == "cursor" and role == "fed-agent":
             body = body.replace("---\n", "---\nis_background: true\n", 1)
         if client == "codex":
             # 角色说明随技能交付，不依赖客户端注册自定义角色。
-            name = "no-comments" if role == "comment-sicko" else "poteto-mode"
+            name = "no-comments" if role == "comment-sicko" else "fed-mode"
             folder = plugin / "skills" / name
             (folder / f"{role}.md").write_text(body.replace("../skills/", "../"))
             with (folder / "SKILL.md").open("a") as handle:

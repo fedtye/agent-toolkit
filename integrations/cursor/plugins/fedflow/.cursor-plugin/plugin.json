@@ -1,6 +1,6 @@
 {
-  "name": "java-dev-flow",
-  "displayName": "Java Dev Flow",
+  "name": "fedflow",
+  "displayName": "FedFlow",
   "version": "0.15.51-zh.1",
   "description": "基于 Poteto 的 pstack，为 Java 项目提供设计、调试、验证和交付工作流。",
   "author": {"name": "agent-toolkit"},

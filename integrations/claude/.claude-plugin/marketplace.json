@@ -5,8 +5,8 @@
   },
   "plugins": [
     {
-      "name": "java-dev-flow",
-      "source": "./plugins/java-dev-flow"
+      "name": "fedflow",
+      "source": "./plugins/fedflow"
     }
   ],
   "owner": {
