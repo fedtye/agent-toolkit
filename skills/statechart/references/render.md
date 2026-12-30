@@ -1,8 +1,17 @@
-# 绘制状态图
+# 渲染图表
 
-需要图片时在仓库外使用 pele@1.9.0，将每个 .mmd 生成同名 SVG。大图的 render 参数可用 limit 为 1000000、outputLimit 为 8000000、maxEdges 为 10000。渲染失败时保留 Mermaid 原文和错误。
+在仓库外一次性安装 npm 包 `pele@1.9.0`。用 Pele 渲染每个要展示的 `.mmd` 文件，SVG 与源文件同目录、同主文件名。向用户提供每个 SVG。参见 [Pele API](https://pele.run/api)。向 `render` 传入 `{ limit: 1_000_000, outputLimit: 8_000_000, maxEdges: 10_000 }`，默认值不足以处理 500 个状态的图。若抛出 `PeleError`，展示 Mermaid 原文和报错。
 
-把以下样式以 style 元素放入 SVG 根节点内，保留状态组、反例路径、未闭合证明和公理的颜色区别。提供图和对应原文。
+## 颜色
+
+Pele 忽略 Mermaid 的 `theme` 和 `themeVariables`。按 [Pele 主题参考](https://pele.run/theming) 在 `.pele` 上设置 `--pele-*` CSS 变量。
+
+TLA+ 的 `stateDiagram-v2` 中，每个状态使用所在组的颜色类，例如 `class sN teal`。违规状态带 `breaks` 或 `mayBreak`，最短错误路径带 `bugPath`，在 `PROPERTY` 反例中永久重复的状态带 `repeats`。`.mmd` 中仅 `breaks` 和 `mayBreak` 有 `classDef` 行。
+
+Lean 4 的 `flowchart TD` 中，`lemmas.mmd` 和 `proof.mmd` 会为 `target`、`goalRoot`、`subRoot`、`termRoot`、`closed`、`sorry`、`error`、`open`、`axiom`、`native`、`restsOn`、`doubtPath`、`folded`、`stub` 和 `note` 输出 `classDef` 和 `class` 行。流程图节点渲染成 `rect`、`polygon` 或 `circle`，下列样式匹配全部三种形状。
+
+Pele 把 `classDef` 的颜色写成内联 `style` 属性，优先于普通 CSS。下方标记规则使用 `!important` 让深色模式能覆盖内联颜色，并排在分组颜色之后，确保标记优先显示。把这些样式装入 `<style>`，作为根元素 `<svg>` 的第一个子元素，确保 SVG 是有效 XML 且能跟随查看器切换明暗主题。
+
 ```css
 .pele {
   --pele-bg: #ffffff;

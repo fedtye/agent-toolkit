@@ -1,0 +1,61 @@
+<!-- section:install -->
+在 agent-toolkit 仓库根目录执行 `./install.sh --plugin fedflow claude`。更新用 `./update.sh --plugin fedflow claude`。若本地市场已登记，也可在 Claude Code 中执行 `/plugin install fedflow@agent-toolkit`。插件命令带命名空间，例如 `/fed-mode`。
+
+<!-- section:host -->
+用 Claude Code 的 `Agent` 调度 `fedflow:fed-agent` 和 `fedflow:comment-sicko`。优先用 `Read` 读取本地技能。需要隔离时按工具声明使用工作树。只有在支持时才传 `model` 和 `effort`。
+
+<!-- section:model-setup -->
+## 第一步　检测可用模型
+
+检查当前 Claude Code 的 `Agent` 工具声明，读取可用的 `model` 和 `effort`。无法确认的值不得写入。省略模型即可继承主会话。
+
+## 第二步　加载当前状态
+
+读取 `~/.claude/rules/fedflow-models.md`。保留既有定制和预算，缺失的角色继承会话模型。`auto` 和 `inherit-parent` 均表示省略模型字段。
+
+## 第三步　选择预算、映射并确认
+
+用 `AskUserQuestion` 或文字询问大、中、小三档预算。从当前可用档位起步，中档降低一档，小档降低两档，不低于下限。展示所有角色和实际选择，说明小组列表中每项都会启动一名执行者。让用户确认后再写入。
+
+## 第四步　校验
+
+模型值写成“模型 档位”，例如仅在工具支持时使用 `opus high`。逐项检查工具声明和用户授权。无法提供不同供应商的裁判时，报告独立评审缺口。
+
+## 第五步　写入规则
+
+确认后仅更新 `~/.claude/rules/fedflow-models.md`，不要把模型表写入 `CLAUDE.md`。按以下格式填写已确认的预算和选择。
+
+```text
+# defaults: 3
+# budget: medium
+feature, refactoring: inherit-parent
+bug-fix: inherit-parent
+perf-issue: inherit-parent
+hillclimb: inherit-parent
+judgment and prose: inherit-parent
+arena runners: inherit-parent, inherit-parent
+arena cross-judge pool: inherit-parent
+swarm workers: inherit-parent
+interrogate reviewers: inherit-parent, inherit-parent
+```
+
+<!-- section:persistence -->
+在 `CLAUDE.md` 指定开发任务默认读取 `fed-mode`，或每个新任务显式输入 `/fed-mode`。说“新任务”时重新匹配流程。
+
+<!-- section:launch -->
+只有获准委派才启动。并行调用 `Agent`，使用 `subagent_type: "general-purpose"`。需要写入时用 `isolation: "worktree"` 或独立目录，在任务里明确检出分支。按前一步选模型，继承时省略模型参数。无法并行时按相同边界串行并说明。
+
+<!-- section:history -->
+个人对话记录说明做过哪些事和决定，共享记录补充用户反馈、回退和持续发生的错误。仅访问获准的当前项目 `~/.claude/projects/<项目>/<会话>.jsonl`，核实项目路径与会话标识后再读。
+
+<!-- section:author -->
+1. 优先使用已启用的技能创作工具编写 `SKILL.md`。
+
+<!-- section:rules -->
+`CLAUDE.md`、`.claude/rules/**`、`.claude/skills/**`
+
+<!-- section:comment-role -->
+用 `Agent`，设置 `subagent_type: "fedflow:comment-sicko"`
+
+<!-- section:read-role -->
+用 `Agent` 启动 `Explore`，明确禁止修改文件，结束后检查 `git status`

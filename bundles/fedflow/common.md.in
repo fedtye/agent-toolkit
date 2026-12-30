@@ -1,0 +1,13 @@
+<!-- section:repository -->
+
+<!-- section:optional -->
+- 模型、委派、历史检索和外部操作以当前会话提供的工具与授权为准。
+
+<!-- section:scope -->
+- 使用 [中文指南](docs/guide/README.md) 了解工作流。开发规范见 [Java 开发规范](skills/java-best-practices/SKILL.md)，按目标工程选择 JDK 和测试框架。
+
+<!-- section:intro -->
+先查[命令索引](skills/fed-help/SKILL.md)，或用 [Fed 工作模式](skills/fed-mode/SKILL.md) 选择 22 套流程之一。除 `setup-fedflow` 外，默认显式调用。
+
+<!-- section:credit -->
+根据 Lauren Tan（Poteto）的 pstack 0.15.51 改编。社区适配版保留[原作者署名和 MIT 许可](LICENSE)。

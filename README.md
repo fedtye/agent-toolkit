@@ -15,6 +15,8 @@
 
 ## FedFlow 开发工作流
 
+从[十章使用指南](docs/guide/README.md)开始，或直接查[命令索引](skills/fed-help/SKILL.md)、[Claude Code 适配表](docs/harness/claude-code.md)、[上游 README 中文版](docs/upstream.md)和[移植说明](bundles/fedflow/README.md)。[Benny 自动化](automations/benny/README.md)仅保留在源码仓库，三个客户端均不打包。
+
 | 阶段 | 对应 Skill | 主要职责 |
 | --- | --- | --- |
 | 需求理解 | `in-your-own-words`、`sharpen` | 理解需求、澄清目标 |
@@ -33,6 +35,16 @@
 **[`fed-mode`](skills/fed-mode/SKILL.md) 是整个工作流的总调度入口。** 它会根据任务类型选择相应的工作流程和工程原则。例如，你可以直接说：
 
 > 使用 fed-mode，帮我实现一个支持高并发、幂等的订单创建接口。
+
+### 客户端命令
+
+三端共用一套技能源码。构建时按客户端生成命令示例、安装文档、模型配置和角色说明。插件内只保留当前客户端的用法。
+
+| 客户端 | 工作流入口 | 帮助 | 配置 |
+| --- | --- | --- | --- |
+| Codex | `$fed-mode` | `$fed-help` | `$setup-fedflow` |
+| Claude Code | `/fedflow:fed-mode` | `/fedflow:fed-help` | `/fedflow:setup-fedflow` |
+| Cursor | `/fed-mode` | `/fed-help` | `/setup-fedflow` |
 
 ### 当前体系的组成
 

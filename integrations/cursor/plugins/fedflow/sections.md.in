@@ -1,0 +1,20 @@
+<!-- section:install -->
+在 agent-toolkit 仓库根目录执行 `python3 scripts/build_plugin.py fedflow cursor`，在 Cursor 中加载本地插件目录 `dist/fedflow/cursor/plugins/fedflow`。输入 `/fed-mode` 开始任务。
+
+<!-- section:host -->
+Cursor 中通过 `Task` 启动获准使用的角色，按下文选择模型和执行环境。
+
+<!-- section:platform -->
+自定义模式与 `/loop` 由 Cursor 提供。模型选择与后台执行受当前会话权限限制。
+
+<!-- section:help-install -->
+1. 按[安装说明](../../README.md)加载本地 Cursor 插件。
+
+<!-- section:author -->
+1. 使用内置 `create-skill` 编写 `SKILL.md`。
+
+<!-- section:persistence -->
+之后可以正常跟进。要在 Cursor 中整段对话都启用 `/fed-mode`，从 `/` 菜单选择它时，Mac 用 Option+Enter，Windows 用 Alt+Enter。这样会启动 [自定义模式](https://cursor.com/docs/skills#using-a-skill-as-a-custom-mode)，在你退出前每一轮都留在上下文中。Agents 窗口和 CLI 支持自定义模式。只按 Enter 会把技能附到一条消息，对话继续后影响逐渐减弱。
+
+<!-- section:rules -->
+`.cursor/rules/**`、`.cursor/skills/**`

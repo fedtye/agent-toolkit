@@ -8,7 +8,7 @@ export HOME="$sandbox/home" CODEX_HOME="$sandbox/home/.codex"
 export CLAUDE_CONFIG_DIR="$HOME/.claude" XDG_CONFIG_HOME="$HOME/.config"
 repo="$sandbox/test repo"
 mkdir -p "$repo" "$CODEX_HOME" "$CLAUDE_CONFIG_DIR"
-cp -R *.sh scripts AGENTS.md skills agents integrations bundles "$repo/"
+cp -R *.sh scripts AGENTS.md skills agents integrations bundles docs "$repo/"
 cd "$repo"
 mkdir -p bundles/potato-2 skills/example-two
 echo example-two > bundles/potato-2/skills.txt
@@ -70,7 +70,17 @@ test "$(./status.sh --plugin fedflow | grep -c 未安装)" -eq 2
 ./install.sh --plugin
 ./status.sh --plugin
 for base in "$CODEX_HOME" "$CLAUDE_CONFIG_DIR"; do
-  test "$(find "$base/plugins/cache/agent-toolkit" -name SKILL.md | wc -l)" -eq 60
+  cache=("$base"/plugins/cache/agent-toolkit/fedflow/*)
+  test "${#cache[@]}" -eq 1
+  test "$(find "${cache[0]}/skills" -name SKILL.md | wc -l)" -eq 60
+  test ! -e "${cache[0]}/automations"
+  test "$(find "${cache[0]}" -name SKILL.md | wc -l)" -eq 60
+  test -f "${cache[0]}/docs/guide/README.md"
+  if [[ "$base" == "$CODEX_HOME" ]]; then
+    grep -Fq '$fed-mode' "${cache[0]}/README.md"
+  else
+    grep -Fq '/fedflow:fed-mode' "${cache[0]}/README.md"
+  fi
 done
 echo 独立更新 >> skills/example-two/SKILL.md
 ./update.sh --plugin potato-2 codex

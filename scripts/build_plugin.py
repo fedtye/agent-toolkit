@@ -7,6 +7,7 @@ import sys
 import tempfile
 from pathlib import Path
 
+from fedflow_docs import render_docs
 from catalog import ROOT as root, DEFAULT, catalog, market_name, skill_names
 
 ignore = shutil.ignore_patterns("node_modules", ".DS_Store", "__pycache__", "*.log", ".env", ".env.*")
@@ -69,9 +70,12 @@ def build(bundle, client, target):
         shutil.copy2(bundle / "LICENSE", plugin)
     if (bundle / "README.md").is_file():
         readme = (bundle / "README.md").read_text().replace("](../../skills/", "](skills/")
+        if bundle.name == DEFAULT:
+            readme = readme.replace("](../../docs/", "](docs/")
         (plugin / "README.md").write_text(readme)
     if bundle.name == DEFAULT:
         add_roles(client, plugin)
+        render_docs(bundle, client, plugin)
 
 
 def add_roles(client, plugin):
